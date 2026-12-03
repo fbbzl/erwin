@@ -130,6 +130,9 @@ public class NullSafe {
      */
     final static class NullSafeLambda {
 
+        private NullSafeLambda() {
+        }
+
         public static <T> Supplier<T> nullable(Supplier<T> supplier) {
             return nullThen(supplier, null);
         }

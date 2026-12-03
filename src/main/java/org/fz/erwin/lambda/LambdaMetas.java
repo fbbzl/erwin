@@ -11,7 +11,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import static cn.hutool.core.text.CharSequenceUtil.upperFirstAndAddPre;
 import static java.lang.invoke.MethodType.methodType;
 
 /**
@@ -124,11 +123,19 @@ public class LambdaMetas {
 
     public static <A, R> Function<A, R> lambdaGetter(Field field) {
         return (Function<A, R>) lambdaGetter(field.getDeclaringClass(), field.getType(),
-                                             upperFirstAndAddPre(field.getName(), "get"));
+                                             accessorName("get", field));
     }
 
     public static <A, P> BiConsumer<A, P> lambdaSetter(Field field) {
         return (BiConsumer<A, P>) lambdaSetter(field.getDeclaringClass(), field.getType(),
-                                               upperFirstAndAddPre(field.getName(), "set"));
+                                               accessorName("set", field));
+    }
+
+    private static String accessorName(String prefix, Field field) {
+        String name = field.getName();
+        char first = name.charAt(0);
+        return Character.isLowerCase(first)
+                ? prefix + Character.toUpperCase(first) + name.substring(1)
+                : prefix + name;
     }
 }

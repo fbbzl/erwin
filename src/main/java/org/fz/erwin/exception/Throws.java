@@ -1,17 +1,14 @@
 package org.fz.erwin.exception;
 
-import cn.hutool.extra.spring.SpringUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import static cn.hutool.core.text.CharSequenceUtil.*;
+import static org.fz.erwin.exception.MessageTemplates.format;
 
 /**
  * Exception tool class All static methods are composed of an expression and an exceptionMessage. When the expression
@@ -55,29 +52,8 @@ public final class Throws
     }
 
     public static String message(String template, Object... args) {
-        if (template == null) return format(null, args);
-
-        if (isWrap(template, '{', '}')) {
-            String i18nCode = unWrap(template, '{', '}');
-            if (isBlank(i18nCode)) return format(template, args);
-
-            MessageSource messageSource = messageSource();
-            if (messageSource == null) return format(template, args);
-
-            String i18nMessage = messageSource.getMessage(i18nCode, args, null, LocaleContextHolder.getLocale());
-
-            return isBlank(i18nMessage) ? format(template, args) : i18nMessage;
-        }
-
+        if (template == null) return "null";
         return format(template, args);
-    }
-
-    private static MessageSource messageSource() {
-        try {
-            return SpringUtil.getBean(MessageSource.class);
-        } catch (RuntimeException ignored) {
-            return null;
-        }
     }
 
     public static void ifTrue(Object expression, MessageSupplier message) {
